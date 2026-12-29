@@ -1,6 +1,6 @@
-const CACHE = 'aether-soul-v3';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'charts.js', 'reminders.js', 'landing.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'aether-soul-v4';
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'charts.js', 'reminders.js', 'landing.js', 'manifest.json', 'install.js', 'install-capture.js',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-maskable-192.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));

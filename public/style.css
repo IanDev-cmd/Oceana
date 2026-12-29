@@ -40,3 +40,7 @@ main:before{transform:rotate(var(--tilt,5deg))}
 .landing .inst{padding:14px;margin:14px 0 0}
 .landing .box{text-align:left}
 nav[hidden]{display:none}
+.inst[hidden]{display:none}
+.inst:disabled{opacity:.7}
+#body a.b.link{text-align:center;text-decoration:none;background:#FFD45C;color:#04182D;font-weight:600}
+#instg{text-align:left}
