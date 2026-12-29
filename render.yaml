@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: aether-soul
+    runtime: static
+    repo: https://github.com/IanDev-cmd/Oceana
+    branch: aether-soul
+    buildCommand: "true"
+    staticPublishPath: public
+    autoDeployTrigger: commit
