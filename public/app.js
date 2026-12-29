@@ -1,5 +1,6 @@
 import {cleanName,nameError,dateError,ready,red,chain,NUMBERS,numerology,SEF,ARC,kabbalah,YEARS,yearNumber,coupleYear,Z,FIELDS,UNVERIFIED,val,sign,couple,SOURCES} from "./charts.js";
 import * as R from "./reminders.js";
+import * as L from "./landing.js";
 const C=[["Talking",0,[
 "A worry is eating you. You…|Tell them soon|Drop hints|Keep it inside",
 "They share a problem. You first…|Listen|Fix it|Share your own story",
@@ -31,13 +32,15 @@ const go=(id,f)=>{const e=$("#"+id);if(e)e.onclick=()=>{ding();f()}};
 const B=(id,t)=>`<button class="b" id="${id}">${t}</button>`;
 let installEvent=null,installed=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});
-addEventListener("appinstalled",()=>{installed=true;installEvent=null;const b=$("#inst");if(b)b.remove();const g=$("#instg");if(g)g.remove()});
+function doneInstall(){installed=true;installEvent=null;$("#inst")?.remove();const g=$("#instg");if(!g)return;if($("#open")){g.textContent="Installed. Open Aether & Soul from your Home Screen.";g.hidden=false}else g.remove()}
+addEventListener("appinstalled",doneInstall);
 const canInstall=()=>!installed&&!R.isStandalone();
 function installGuide(){if(R.isIOS())return "On iPhone: open this page in Safari, tap the Share button, choose Add to Home Screen, then tap Add.";
 if(/Android/i.test(navigator.userAgent))return "On Android: open this page in Chrome, tap the ⋮ menu, then choose Install app or Add to Home screen.";
 return "On your phone, open this page in Chrome or Safari. On a computer, use the install icon in Chrome’s address bar or the browser menu."}
-async function install(){if(installEvent){const e=installEvent;installEvent=null;await e.prompt();const {outcome}=await e.userChoice;if(outcome==="accepted"){installed=true;$("#inst")?.remove();$("#instg")?.remove()}return}
-const g=$("#instg");g.hidden=!g.hidden;$("#inst").setAttribute("aria-expanded",!g.hidden)}
+async function install(){if(installEvent){const e=installEvent;installEvent=null;await e.prompt();const {outcome}=await e.userChoice;if(outcome==="accepted")doneInstall();return}
+const g=$("#instg");g.hidden=!g.hidden;$("#inst").setAttribute("aria-expanded",!g.hidden);if(!g.hidden)L.reveal(g)}
+function landing(){show(function land(){return `<div class="landing">${L.artwork()}<h1 data-rise>Aether &amp; Soul</h1><p data-rise>A playful journey for two: answer the questions, swap secret codes and explore your charts together.</p><div data-rise><button class="inst" id="inst" aria-expanded="false" aria-controls="instg">Install on Phone</button><div class="box" id="instg" role="status" hidden>${installGuide()}</div>${B("open","Open in browser")}</div></div>`});$("nav").hidden=true;$("#body").classList.remove("in");go("inst",install);go("open",home);L.animate($(".landing"))}
 function home(){show(function h(){return `${face("love")}<h1>Are we a match? 💕</h1>${canInstall()?`<button class="inst" id="inst" aria-expanded="false" aria-controls="instg">📲 Install Aether &amp; Soul</button><div class="box" id="instg" role="status" hidden>${installGuide()}</div>`:""}<input id="n" aria-label="Your full three names" aria-describedby="ne" autocomplete="name" placeholder="Your full three names" value="${esc(me.n)}"><p class="err" id="ne" role="alert"></p><label>Birthdate 🎂<input id="bd" type="date" min="1900-01-01" max="${today()}" aria-describedby="de" value="${esc(me.d)}"></label><p class="err" id="de" role="alert"></p>${B("q",`The journey (${me.a.filter(x=>x!=null).length}/${Q.length}) ✨`)}${B("l","What I adore 🥰")}${B("o","Little ouches 🥺")}${B("c","My questions for you 🤔")}${B("s","Swap codes 💌")}${B("z","Our charts 🔮")}${them?B("r","Our results 🎉"):""}${B("rm","Reminders 🔔")}${B("w","How does this work?")}`});
 $("#n").oninput=e=>{me.n=e.target.value;save();if($("#ne").textContent)check()};$("#n").onblur=e=>{me.n=e.target.value=cleanName(me.n);save()};$("#bd").oninput=e=>{me.d=e.target.value;save();if($("#de").textContent)check()};
 const gate=f=>()=>{if(check())f()};go("q",gate(()=>{i=Q.findIndex((_,k)=>me.a[k]==null);if(i<0)i=0;ask()}));go("l",gate(loves));go("o",gate(ouch));go("c",gate(custom));go("s",gate(swap));go("r",gate(results));go("z",gate(charts));go("rm",reminders);go("inst",install);go("w",how)}
@@ -94,4 +97,4 @@ function wheel(ps){return `<svg viewBox="0 0 200 200" width="100%" role="img" ar
 const tilt=()=>{const h=card.offsetHeight;card.parentElement.style.setProperty("--tilt",Math.min(5,3200/Math.max(h,1))+"deg")};
 new ResizeObserver(tilt).observe(card);
 R.start();
-home();
+R.isStandalone()?home():landing();

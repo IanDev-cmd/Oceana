@@ -32,3 +32,11 @@ h2{font-size:19px;font-weight:600;margin:18px 0 4px}
 small{opacity:.9}
 main:before{transform:rotate(var(--tilt,5deg))}
 .inst{display:block;width:100%;margin:0 0 8px;padding:10px;border:0;border-radius:12px;background:#FFD45C;color:#04182D;font-weight:600}
+.hero{display:block;max-width:300px;margin:4px auto 8px;overflow:visible}
+.hero #orbit{transform-origin:150px 150px}
+.hero .spark,.hero #beat{transform-box:fill-box;transform-origin:center}
+.landing{text-align:center}
+.landing h1{font-size:32px}
+.landing .inst{padding:14px;margin:14px 0 0}
+.landing .box{text-align:left}
+nav[hidden]{display:none}
