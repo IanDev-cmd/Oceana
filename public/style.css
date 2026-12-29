@@ -31,3 +31,4 @@ h2{font-size:19px;font-weight:600;margin:18px 0 4px}
 .b[aria-expanded=true]{background:#04182Dcc}
 small{opacity:.9}
 main:before{transform:rotate(var(--tilt,5deg))}
+.inst{display:block;width:100%;margin:0 0 8px;padding:10px;border:0;border-radius:12px;background:#FFD45C;color:#04182D;font-weight:600}

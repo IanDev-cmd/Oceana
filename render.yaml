@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aether-soul
+    name: ianlovesevette
     runtime: static
     repo: https://github.com/IanDev-cmd/Oceana
     branch: aether-soul
