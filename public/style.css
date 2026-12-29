@@ -65,3 +65,4 @@ svg{max-width:100%}
 @media(max-width:360px){body{padding-left:10px;padding-right:10px}#card{padding:16px}}
 @media(max-height:480px){body{place-items:start center;padding-top:12px;padding-bottom:12px}#card{min-height:0}.hero{max-width:200px}}
 .full{margin:0 0 6px}.full:empty{display:none}
+.o.sec{text-align:center;margin-top:12px}

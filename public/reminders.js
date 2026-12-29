@@ -67,6 +67,6 @@ export async function disable() {
 
 export function start() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(schedule).catch(() => {});
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => { reg.update().catch(() => {}); schedule(); }).catch(() => {});
   }
 }

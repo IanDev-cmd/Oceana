@@ -1,4 +1,4 @@
-const CACHE = 'aether-soul-v5';
+const CACHE = 'aether-soul-v6';
 const ASSETS = ['/', '/index.html', '/style.css', '/app.js', '/charts.js', '/reminders.js', '/landing.js', '/install.js', '/install-capture.js', '/manifest.json',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'];
 
