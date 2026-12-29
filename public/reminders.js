@@ -15,7 +15,10 @@ let timer = null, n = 0;
 const persist = () => { try { localStorage[KEY] = JSON.stringify(state); } catch {} };
 
 export const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-export const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+export const isStandalone = () => navigator.standalone === true
+  || ['standalone', 'minimal-ui'].some((m) => matchMedia(`(display-mode: ${m})`).matches)
+  || document.referrer.startsWith('android-app://org.chromium.webapk');
+export const launchedAsApp = () => isStandalone() || new URLSearchParams(location.search).get('source') === 'pwa';
 export const supported = () => 'serviceWorker' in navigator && 'Notification' in window;
 export const settings = () => ({ ...state, on: state.on && supported() && Notification.permission === 'granted' });
 

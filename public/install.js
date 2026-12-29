@@ -14,7 +14,6 @@ export function chromeIntent() {
 }
 
 const promptEvent = () => window.aetherInstallPrompt || null;
-let installed = false;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const copyBtn = '<button class="b" data-copy>Copy link</button>';
@@ -35,10 +34,20 @@ function guide() {
   return '<p>On your phone, open this page in Chrome or Safari. On a computer, use the install icon in Chrome’s address bar or the browser menu.</p>';
 }
 
-export const canInstall = () => !installed && !isStandalone();
+let state = 'idle'; // idle | pending | installed | unconfirmed
+let poll = null;
+
+const statusHtml = () => ({
+  pending: '<p><b>Chrome is installing Aether &amp; Soul.</b> This can take up to a minute. Keep this page open and stay online.</p>',
+  installed: '<p><b>Installed.</b> Open Aether &amp; Soul from your Home Screen or app drawer.</p>',
+  unconfirmed: '<p><b>Chrome started the installation.</b> Look for the Aether &amp; Soul icon on your Home Screen or in your app drawer.</p><p><small>If no icon appears, reload this page and try again on a stable connection.</small></p>',
+}[state] || '');
+
+export const canInstall = () => !isStandalone();
 
 export function markup(label) {
   if (!canInstall()) return '';
+  if (state !== 'idle') return `<div class="box" id="instg" role="status">${statusHtml()}</div>`;
   const inApp = isInApp();
   return `<button class="inst" id="inst" aria-expanded="${inApp}" aria-controls="instg"${inApp ? ' hidden' : ''}>${label}</button><div class="box" id="instg" role="status"${inApp ? '' : ' hidden'}>${inApp ? inAppGuide() : ''}</div>`;
 }
@@ -61,14 +70,30 @@ function wireCopy(g) {
   };
 }
 
-function finished() {
-  installed = true;
+function setState(next) {
+  state = next;
   window.aetherInstallPrompt = null;
   document.getElementById('inst')?.remove();
-  const g = document.getElementById('instg');
-  if (!g) return;
-  if (document.getElementById('open')) { g.textContent = 'Installed. Open Aether & Soul from your Home Screen.'; g.hidden = false; }
-  else g.remove();
+  showGuide(statusHtml());
+}
+
+async function isInstalled() {
+  if (!navigator.getInstalledRelatedApps) return null;
+  try { return (await navigator.getInstalledRelatedApps()).some((a) => a.platform === 'webapp'); }
+  catch { return null; }
+}
+
+// On Android, appinstalled fires when the user accepts, before the app package exists.
+function begin() {
+  if (state !== 'idle') return;
+  setState('pending');
+  const started = Date.now();
+  poll = setInterval(async () => {
+    const yes = await isInstalled();
+    if (state !== 'pending') return;
+    if (yes) { clearInterval(poll); setState('installed'); }
+    else if (yes === null || Date.now() - started > 60000) { clearInterval(poll); setState('unconfirmed'); }
+  }, 2000);
 }
 
 async function install(onReveal) {
@@ -80,10 +105,7 @@ async function install(onReveal) {
     try {
       await e.prompt();
       const { outcome } = await e.userChoice;
-      if (outcome === 'accepted') {
-        if (!installed) showGuide('<p>Installing… The Aether &amp; Soul icon will appear on your Home Screen in a moment.</p>');
-        return;
-      }
+      if (outcome === 'accepted') { begin(); return; }
       showGuide(`<p>Installation was cancelled. Tap the button again to retry.</p>${guide()}`);
     } catch {
       showGuide(guide());
@@ -98,14 +120,16 @@ async function install(onReveal) {
 }
 
 export function wire(onReveal, sound) {
-  const b = document.getElementById('inst'), g = document.getElementById('instg');
-  if (!b) return;
-  wireCopy(g);
-  b.onclick = () => { sound?.(); install(onReveal); };
+  const g = document.getElementById('instg'), b = document.getElementById('inst');
+  if (g) wireCopy(g);
+  if (b) b.onclick = () => { sound?.(); install(onReveal); };
 }
 
-window.addEventListener('appinstalled', finished);
+window.addEventListener('appinstalled', begin);
 window.addEventListener('aether-install-ready', () => {
+  if (state !== 'idle') return;
   const b = document.getElementById('inst'), g = document.getElementById('instg');
   if (b && g && !b.disabled) { b.hidden = false; g.hidden = true; b.setAttribute('aria-expanded', 'false'); }
 });
+
+if (!isStandalone()) isInstalled().then((yes) => { if (yes && state === 'idle') setState('installed'); });
